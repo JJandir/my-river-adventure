@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My River Adventure - A Visual Story</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-water: #A8D8EA;
+            --color-sand: #E8D7C3;
+            --color-light-sand: #F5E6D3;
+            --color-dark-blue: #5B9FCF;
+            --color-text: #2C3E50;
+            --color-accent: #7FA8C9;
+            --color-white: #FFFFFF;
+            --shadow: 0 4px 15px rgba(91, 159, 207, 0.15);
+            --shadow-hover: 0 8px 25px rgba(91, 159, 207, 0.25);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #A8D8EA 0%, #E8D7C3 100%);
+            color: var(--color-text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* PAGE STYLES */
+        .page {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .page.active {
+            display: block;
+            opacity: 1;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* HEADER */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--color-white);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            color: var(--color-dark-blue);
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(91, 159, 207, 0.1);
+        }
+
+        .header p {
+            color: var(--color-accent);
+            font-size: 1.1em;
+            font-style: italic;
+        }
+
+        /* PANEL / SCENE */
+        .panel {
+            background: var(--color-white);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            border: 3px solid var(--color-dark-blue);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .panel:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .panel-title {
+            color: var(--color-dark-blue);
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            font-weight: 700;
+            text-align: center;
+            border-bottom: 2px solid var(--color-sand);
+            padding-bottom: 10px;
+        }
+
+        .panel-image {
+            width: 100%;
+            max-width: 600px;
+            height: auto;
+            border-radius: 10px;
+            margin: 15px auto;
+            display: block;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .panel-image:hover {
+            transform: scale(1.02);
+        }
+
+        .panel-text {
+            text-align: center;
+            color: var(--color-text);
+            font-size: 1.1em;
+            font-weight: 600;
+            margin: 15px 0;
+            min-height: 30px;
+        }
+
+        .panel-caption {
+            text-align: center;
+            color: var(--color-accent);
+            font-size: 0.9em;
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        /* NAVIGATION */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-button {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--color-dark-blue), var(--color-accent));
+            color: var(--color-white);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .nav-button:active {
+            transform: translateY(0);
+        }
+
+        .nav-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* PAGE INDICATOR */
+        .page-indicator {
+            text-align: center;
+            color: var(--color-accent);
+            margin-top: 20px;
+            font-weight: 600;
+        }
+
+        /* VOCAB SECTION */
+        .vocab-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .vocab-card {
+            background: linear-gradient(135deg, var(--color-light-sand), var(--color-sand));
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid var(--color-water);
+            transition: all 0.3s ease;
+        }
+
+        .vocab-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        .vocab-card .word {
+            font-weight: 700;
+            color: var(--color-dark-blue);
+            font-size: 1em;
+            margin-bottom: 5px;
+        }
+
+        .vocab-card .definition {
+            color: var(--color-text);
+            font-size: 0.9em;
+        }
+
+        .vocab-card .pronunciation {
+            color: var(--color-accent);
+            font-size: 0.8em;
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        /* HIGHLIGHT */
+        .highlight {
+            background-color: rgba(168, 216, 234, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: var(--color-dark-blue);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .panel {
+                padding: 15px;
+                border: 2px solid var(--color-dark-blue);
+            }
+
+            .panel-title {
+                font-size: 1.3em;
+            }
+
+            .panel-text {
+                font-size: 1em;
+            }
+
+            .navigation {
+                flex-direction: column;
+            }
+
+            .nav-button {
+                min-width: auto;
+            }
+
+            .vocab-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* EMOTIONAL STATES */
+        .sad {
+            background: linear-gradient(135deg, rgba(255, 200, 200, 0.1), rgba(200, 150, 150, 0.1));
+        }
+
+        .happy {
+            background: linear-gradient(135deg, rgba(200, 255, 200, 0.1), rgba(150, 200, 150, 0.1));
+        }
+
+        .scared {
+            background: linear-gradient(135deg, rgba(255, 150, 150, 0.1), rgba(200, 100, 100, 0.1));
+        }
+
+        .confused {
+            background: linear-gradient(135deg, rgba(255, 250, 200, 0.1), rgba(200, 200, 150, 0.1));
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <!-- PAGE 1: COVER -->
+        <div class="page active" id="page1">
+            <div class="header">
+                <h1>🏞️ My River Adventure</h1>
+                <p>A Story of Fear, Lessons, and Laughter</p>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">⏰ Once Upon a Time...</div>
+                <img src="https://user-gen-media-assets.s3.amazonaws.com/seedream_images/8ebf3e21-b40a-478a-84aa-63cb5324d3d7.png" alt="Boy on island" class="panel-image">
+                <div class="panel-text">A moment I will never forget...</div>
+                <div class="panel-caption">An experience from 8 years ago that changed how I see trust</div>
+            </div>
+
+            <div class="navigation">
+                <button class="nav-button" onclick="nextPage()">Begin the Story →</button>
+            </div>
+            <div class="page-indicator">Page 1 of 8</div>
+        </div>
+
+        <!-- PAGE 2: THE BEGINNING -->
+        <div class="page" id="page2">
+            <div class="header">
+                <h1>📍 The Day It All Started</h1>
+                <p>A Perfect Day at the River</p>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">The Marañón River - Jaén, Peru</div>
+                <div class="panel-text">I was <span class="highlight">10 years old</span></div>
+                <div class="panel-text">With my uncles at a beautiful river</div>
+                <div class="panel-caption">The water was shallow, the beach was long, and the sun was shining</div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-text">Everything seemed perfect...</div>
+                <div class="panel-caption">At first</div>
+            </div>
+
+            <div class="navigation">
+                <button class="nav-button" onclick="prevPage()">← Go Back</button>
+                <button class="nav-button" onclick="nextPage()">What Went Wrong? →</button>
+            </div>
+            <div class="page-indicator">Page 2 of 8</div>
+        </div>
+
+        <!-- PAGE 3: THE COOKIE TANTRUM -->
+        <div class="page" id="page3">
+            <div class="header">
+                <h1>🍪 The Cookie Problem</h1>
+                <p>Where It All Began</p>
+            </div>
+
+            <div class="panel confused">
+                <div class="panel-title">I Wanted a Cookie...</div>
+                <img src="https://user-gen-media-assets.s3.amazonaws.com/seedream_images/3b0dc246-4276-4001-bc5c-22046b264b6c.png" alt="Boy upset about cookie" class="panel-image">
+                <div class="panel-text">...and I <span class="highlight">made a fuss</span></div>
+                <div class="panel-caption">I was crying. I was upset. I wanted that specific cookie.</div>
+            </div>
+
+            <div class="panel confused">
+                <div class="panel-text">The shop didn't have it...</div>
+                <div class="panel-text">My uncles didn't buy me a different one...</div>
+                <div class="panel-caption">I was an unhappy, difficult child that day</div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-text">Little did I know...</div>
+                <div class="panel-text">...this would lead to something <span class="highlight">unforgettable</span></div>
+            </div>
+
+            <div class="navigation">
+                <button class="nav-button" onclick="prevPage()">← Go Back</button>
+                <button class="nav-button" onclick="nextPage()">The Trick →</button>
+            </div>
+            <div class="page-indicator">Page 3 of 8</div>
+        </div>
+
+        <!-- PAGE 4: THE OFFER -->
+        <div class="page" id="page4">
+            <div class="header">
+                <h1>😏 A "Wonderful" Offer</h1>
+                <p>The Trick Begins</p>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">My Uncle's Proposal</div>
+                <img src="https://user-gen-media-assets.s3.amazonaws.com/seedream_images/60f3b0ae-ce29-4c2f-83ae-20b0298b701f.png" alt="Uncle offering trip to island" class="panel-image">
+                <div class="panel-text">"Come with me to that small island..."</div>
+                <div class="panel-text">"You can see many tiny fish!"</div>
+                <div class="panel-caption">He smiled. He seemed friendly. I didn't suspect anything.</div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-text">I agreed eagerly...</div>
+                <div class="panel-caption">Big mistake.</div>
+            </div>
+
+            <div class="navigation">
+                <button class="nav-button" onclick="prevPage()">← Go Back</button>
+                <button class="nav-button" onclick="nextPage()">On the Island →</button>
+            </div>
+            <div class="page-indicator">Page 4 of 8</div>
+        </div>
+
+        <!-- PAGE 5: ABANDONED -->
+        <div class="page" id="page5">
+            <div class="header">
+                <h1>😐 Confusion Starts</h1>
+                <p>Something Feels Wrong</p>
+            </div>
+
+            <div class="panel confused">
+                <div class="panel-title">I'm On the Island...</div>
+                <img src="https://user-gen-media-assets.s3.amazonaws.com/seedream_images/983231e2-3ddd-4cc4-b08d-942906709928.png" alt="Boy confused on island" class="panel-image">
+                <div class="panel-text">The island is small and round...</div>
+                <div class="panel-text">Only 4 meters across...</div>
+                <div class="panel-text">Water surrounds me on all sides...</div>
+                <div class="panel-caption">It's only 60 centimeters deep, but I don't know that yet.</div>
+            </div>
+
+            <div class="panel confused">
+                <div class="panel-text">Where is my uncle?</div>
+                <div class="panel-caption">He said he'd be right back...</div>
+            </div>
+
+            <div class="navigation">
+                <button class="nav-button" onclick="prevPage()">← Go Back</button>
+                <button class="nav-button" onclick="nextPage()">Fear Takes Over →</button>
+            </div>
+            <div class="page-indicator">Page 5 of 8</div>
+        </div>
+
+        <!-- PAGE 6: CALLING FOR HELP -->
+        <div class="page" id="page6">
+            <div class="header">
+                <h1>😨 The Fear Grows</h1>
+                <p>More Than 10 Minutes Alone</p>
+            </div>
+
+            <div class="panel scared">
+                <div class="panel-title">I Started Calling...</div>
+                <img src="https://user-gen-media-assets.s3.amazonaws.com/seedream_images/80d969b2-6f29-42b8-a79a-7d209de7d54e.png" alt="Boy calling for help" class="panel-image">
+                <div class="panel-text">I shouted my uncle's name</div>
+                <div class="panel-text">Nothing. No response.</div>
+                <div class="panel-caption">I thought he was punishing me for the cookie tantrum.</div>
+            </div>
+
+            <div class="panel scared">
+                <div class="panel-text">I <span class="highlight">have never felt</span> so lonely...</div>
+                <div class="panel-text">I <span class="highlight">have never been</span> so afraid...</div>
+                <div class="panel-caption">Even though the water was only knee-deep, fear felt real.</div>
+            </div>
+
+            <div class="navigation">
+                <button class="nav-button" onclick="prevPage()">← Go Back</button>
+                <button class="nav-button" onclick="nextPage()">The Breaking Point →</button>
+            </div>
+            <div class="page-indicator">Page 6 of 8</div>
+        </div>
+
+        <!-- PAGE 7: THE CRYING -->
+        <div class="page" id="page7">
+            <div class="header">
+                <h1>😭 The Rescue</h1>
+                <p>When He Finally Came Back</p>
+            </div>
+
+            <div class="panel sad">
+                <div class="panel-title">I Couldn't Take It Anymore</div>
+                <img src="https://user-gen-media-assets.s3.amazonaws.com/seedream_images/4c9368a2-1c66-44bd-b09b-426a62911825.png" alt="Uncle rescuing boy" class="panel-image">
+                <div class="panel-text">My uncle came back and brought me to shore</div>
+                <div class="panel-text">I was crying real tears...</div>
+                <div class="panel-caption">I told my mom everything that night.</div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-text">My mom <span class="highlight">scolded</span> my uncles</div>
+                <div class="panel-text">She was not happy about the prank</div>
+                <div class="panel-caption">Since that day, they never played such a trick again.</div>
+            </div>
+
+            <div class="navigation">
+                <button class="nav-button" onclick="prevPage()">← Go Back</button>
+                <button class="nav-button" onclick="nextPage()">The Lesson →</button>
+            </div>
+            <div class="page-indicator">Page 7 of 8</div>
+        </div>
+
+        <!-- PAGE 8: THE LESSON & VOCAB -->
+        <div class="page" id="page8">
+            <div class="header">
+                <h1>💡 What I Learned</h1>
+                <p>Years Later...</p>
+            </div>
+
+            <div class="panel happy">
+                <div class="panel-title">Now I Understand</div>
+                <img src="https://user-gen-media-assets.s3.amazonaws.com/seedream_images/6e094043-c922-439c-9c05-57cab0036a75.png" alt="Boy laughing about memory" class="panel-image">
+                <div class="panel-text">It was just a prank. They were being playful.</div>
+                <div class="panel-text">I <span class="highlight">have forgiven</span> them</div>
+                <div class="panel-text">I <span class="highlight">have learned</span> to be more cautious</div>
+                <div class="panel-caption">But I also learned that people we love can make mistakes.</div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">📚 Key Words From This Story</div>
+                <div class="vocab-container">
+                    <div class="vocab-card">
+                        <div class="word">Marañón River</div>
+                        <div class="pronunciation">[mah-rah-ñohn]</div>
+                        <div class="definition">A beautiful river in Peru</div>
+                    </div>
+
+                    <div class="vocab-card">
+                        <div class="word">Shallow</div>
+                        <div class="pronunciation">[sha-low]</div>
+                        <div class="definition">Not deep water</div>
+                    </div>
+
+                    <div class="vocab-card">
+                        <div class="word">Island</div>
+                        <div class="pronunciation">[ai-land]</div>
+                        <div class="definition">Land surrounded by water</div>
+                    </div>
+
+                    <div class="vocab-card">
+                        <div class="word">Prank</div>
+                        <div class="pronunciation">[prank]</div>
+                        <div class="definition">A playful trick or joke</div>
+                    </div>
+
+                    <div class="vocab-card">
+                        <div class="word">Scared</div>
+                        <div class="pronunciation">[skerd]</div>
+                        <div class="definition">Feeling fear or afraid</div>
+                    </div>
+
+                    <div class="vocab-card">
+                        <div class="word">Lonely</div>
+                        <div class="pronunciation">[lone-lee]</div>
+                        <div class="definition">Feeling alone and sad</div>
+                    </div>
+
+                    <div class="vocab-card">
+                        <div class="word">Cautious</div>
+                        <div class="pronunciation">[ko-shus]</div>
+                        <div class="definition">Careful and aware of danger</div>
+                    </div>
+
+                    <div class="vocab-card">
+                        <div class="word">Experience</div>
+                        <div class="pronunciation">[ik-speer-ee-ens]</div>
+                        <div class="definition">Something that happens to you</div>
+                    </div>
+
+                    <div class="vocab-card">
+                        <div class="word">Abandoned</div>
+                        <div class="pronunciation">[uh-ban-dund]</div>
+                        <div class="definition">Left alone without help</div>
+                    </div>
+
+                    <div class="vocab-card">
+                        <div class="word">Forgiven</div>
+                        <div class="pronunciation">[for-giv-un]</div>
+                        <div class="definition">Stopped being angry at someone</div>
+                    </div>
+
+                    <div class="vocab-card">
+                        <div class="word">Fuss</div>
+                        <div class="pronunciation">[fus]</div>
+                        <div class="definition">Complaints or angry behavior</div>
+                    </div>
+
+                    <div class="vocab-card">
+                        <div class="word">Perspective</div>
+                        <div class="pronunciation">[per-spek-tiv]</div>
+                        <div class="definition">A way of thinking about things</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel happy">
+                <div class="panel-title">✨ The Present Perfect in My Story</div>
+                <div class="panel-text" style="background: rgba(168, 216, 234, 0.2); padding: 15px; border-radius: 8px;">
+                    ✓ I <span class="highlight">have had</span> an experience<br>
+                    ✓ I <span class="highlight">have never felt</span> so alone<br>
+                    ✓ I <span class="highlight">have never been</span> so afraid<br>
+                    ✓ I <span class="highlight">have learned</span> to be cautious<br>
+                    ✓ I <span class="highlight">have forgiven</span> them<br>
+                    ✓ I <span class="highlight">have become</span> more aware<br>
+                </div>
+            </div>
+
+            <div class="navigation">
+                <button class="nav-button" onclick="prevPage()">← Go Back</button>
+                <button class="nav-button" onclick="goToPage(1)">← Start Over</button>
+            </div>
+            <div class="page-indicator">Page 8 of 8</div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentPage = 1;
+        const totalPages = 8;
+
+        function showPage(pageNumber) {
+            // Hide all pages
+            for (let i = 1; i <= totalPages; i++) {
+                document.getElementById(`page${i}`).classList.remove('active');
+            }
+
+            // Show the requested page
+            document.getElementById(`page${pageNumber}`).classList.add('active');
+            currentPage = pageNumber;
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function nextPage() {
+            if (currentPage < totalPages) {
+                showPage(currentPage + 1);
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                showPage(currentPage - 1);
+            }
+        }
+
+        function goToPage(pageNumber) {
+            if (pageNumber >= 1 && pageNumber <= totalPages) {
+                showPage(pageNumber);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowRight') {
+                nextPage();
+            } else if (event.key === 'ArrowLeft') {
+                prevPage();
+            }
+        });
+    </script>
+</body>
+</html>
